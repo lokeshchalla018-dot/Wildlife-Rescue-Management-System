@@ -1,0 +1,40 @@
+# Byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Environment variables (never commit real secrets)
+.env
+
+# Database
+instance/*.db
+instance/*.sqlite3
+
+# Uploaded files
+static/uploads/*
+!static/uploads/.gitkeep
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+"venv/" 
+"__pycache__/" 
+"*.pyc" 
+"db.sqlite3" 
+"venv/" 
+"__pycache__/" 
+"*.pyc" 
+venv/
+__pycache__/
+*.pyc
+db.sqlite3

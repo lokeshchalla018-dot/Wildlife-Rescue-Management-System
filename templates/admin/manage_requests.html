@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Manage Requests | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <h2 class="mb-0"><i class="fa-solid fa-list-check me-2"></i> Manage Rescue Requests</h2>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-forest">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- ============================ SEARCH / FILTER BAR ============================ -->
+        <div class="search-filter-card mb-4">
+            <form method="GET" action="{{ url_for('admin.manage_requests') }}" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" name="keyword" class="form-control" placeholder="Animal, species, reporter, district..." value="{{ keyword }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        {% for s in status_choices %}
+                        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Priority</label>
+                    <select name="priority" class="form-select">
+                        <option value="">All Priorities</option>
+                        {% for p in priority_choices %}
+                        <option value="{{ p }}" {% if priority_filter == p %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-forest w-100"><i class="fa-solid fa-filter"></i></button>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-muted">Showing {{ pagination.total }} rescue request(s)</p>
+
+        <!-- ============================ REQUESTS TABLE ============================ -->
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle wrms-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Animal / Species</th>
+                            <th>Reporter</th>
+                            <th>District</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Reported On</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td>{{ req.id }}</td>
+                            <td>
+                                <strong>{{ req.animal_name }}</strong><br>
+                                <small class="text-muted">{{ req.species }}</small>
+                            </td>
+                            <td>
+                                {{ req.reporter_name }}<br>
+                                <small class="text-muted">{{ req.phone_number }}</small>
+                            </td>
+                            <td>{{ req.district }}</td>
+                            <td><span class="badge bg-{{ req.status_color }}">{{ req.status }}</span></td>
+                            <td><span class="badge bg-{{ req.priority_color }}">{{ req.priority }}</span></td>
+                            <td>{{ req.created_date.strftime('%d %b %Y') }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('public.request_detail', request_id=req.id) }}" class="btn btn-sm btn-outline-secondary" title="View">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('admin.edit_request', request_id=req.id) }}" class="btn btn-sm btn-outline-forest" title="Edit">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal{{ req.id }}">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+
+                                <!-- Delete confirmation modal -->
+                                <div class="modal fade" id="deleteModal{{ req.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Confirm Deletion</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Are you sure you want to permanently delete the rescue request for
+                                                <strong>{{ req.animal_name }}</strong> (#{{ req.id }})? This action cannot be undone.
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form method="POST" action="{{ url_for('admin.delete_request', request_id=req.id) }}">
+                                                    <button type="submit" class="btn btn-danger">
+                                                        <i class="fa-solid fa-trash me-1"></i> Delete Permanently
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="text-center text-muted py-4">No rescue requests match your search.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============================ PAGINATION ============================ -->
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.manage_requests', page=pagination.prev_num, keyword=keyword, status=status_filter, priority=priority_filter) if pagination.has_prev else '#' }}">Previous</a>
+                </li>
+                {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('admin.manage_requests', page=page_num, keyword=keyword, status=status_filter, priority=priority_filter) }}">{{ page_num }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.manage_requests', page=pagination.next_num, keyword=keyword, status=status_filter, priority=priority_filter) if pagination.has_next else '#' }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

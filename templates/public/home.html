@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Home | {{ site_name }}{% endblock %}
+
+{% block content %}
+
+<!-- ============================ HERO ============================ -->
+<section class="wrms-hero">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-7">
+                <span class="hero-badge"><i class="fa-solid fa-leaf me-1"></i> Protecting Wildlife, Together</span>
+                <h1 class="hero-title">Report. Rescue. <span class="text-highlight">Restore.</span></h1>
+                <p class="hero-subtitle">
+                    Found an injured, trapped, orphaned, or endangered wild animal? Report it in minutes
+                    and our wildlife rescue officers will take it from there.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{{ url_for('public.report_rescue') }}" class="btn btn-lg btn-report">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i> Report a Rescue
+                    </a>
+                    <a href="{{ url_for('public.view_requests') }}" class="btn btn-lg btn-outline-hero">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i> View Requests
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-image-wrap">
+                    <i class="fa-solid fa-dove hero-icon-float icon-1"></i>
+                    <i class="fa-solid fa-otter hero-icon-float icon-2"></i>
+                    <i class="fa-solid fa-frog hero-icon-float icon-3"></i>
+                    <div class="hero-image-circle">
+                        <i class="fa-solid fa-paw"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================ STATS ============================ -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-clipboard-list stat-icon"></i>
+                    <h3 class="stat-number">{{ stats.total }}</h3>
+                    <p class="stat-label">Total Reports</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-hourglass-half stat-icon text-warning"></i>
+                    <h3 class="stat-number">{{ stats.pending }}</h3>
+                    <p class="stat-label">Pending Cases</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-heart-circle-check stat-icon text-success"></i>
+                    <h3 class="stat-number">{{ stats.rescued }}</h3>
+                    <p class="stat-label">Animals Rescued</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-fire stat-icon text-danger"></i>
+                    <h3 class="stat-number">{{ stats.critical }}</h3>
+                    <p class="stat-label">Critical Cases</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================ HOW IT WORKS ============================ -->
+<section class="how-it-works-section">
+    <div class="container">
+        <div class="section-heading text-center">
+            <h2>How It Works</h2>
+            <p>Three simple steps to help save a wild animal's life</p>
+        </div>
+        <div class="row g-4 mt-3">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <i class="fa-solid fa-file-pen step-icon"></i>
+                    <h5>Report the Sighting</h5>
+                    <p>Fill out our quick rescue report form with the animal's condition, location, and your contact details.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <i class="fa-solid fa-people-carry-box step-icon"></i>
+                    <h5>Team is Dispatched</h5>
+                    <p>Wildlife rescue officers review the report, assign priority, and dispatch a rescue team to the location.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <i class="fa-solid fa-hand-holding-heart step-icon"></i>
+                    <h5>Animal is Rescued</h5>
+                    <p>Track the case status online until the animal is safely rescued, treated, and released or rehabilitated.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================ RECENT REQUESTS ============================ -->
+{% if recent_requests %}
+<section class="recent-section">
+    <div class="container">
+        <div class="section-heading text-center">
+            <h2>Recent Rescue Reports</h2>
+            <p>Latest cases reported by citizens like you</p>
+        </div>
+        <div class="row g-4 mt-3">
+            {% for req in recent_requests %}
+            <div class="col-lg-4">
+                <div class="card request-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-{{ req.status_color }}">{{ req.status }}</span>
+                            <span class="badge bg-{{ req.priority_color }}">{{ req.priority }}</span>
+                        </div>
+                        <h5 class="card-title">{{ req.animal_name }}</h5>
+                        <p class="card-subtitle text-muted mb-2"><i class="fa-solid fa-dna me-1"></i> {{ req.species }}</p>
+                        <p class="card-text"><i class="fa-solid fa-location-dot me-1"></i> {{ req.location }}, {{ req.district }}</p>
+                        <a href="{{ url_for('public.request_detail', request_id=req.id) }}" class="btn btn-sm btn-outline-forest mt-2">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ============================ CTA ============================ -->
+<section class="cta-section">
+    <div class="container text-center">
+        <h2>Every Minute Counts for an Injured Animal</h2>
+        <p>Don't wait. Report a wildlife emergency now and help our rescue teams respond faster.</p>
+        <a href="{{ url_for('public.report_rescue') }}" class="btn btn-lg btn-light btn-cta">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i> Report a Rescue Now
+        </a>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h2 class="mb-0"><i class="fa-solid fa-gauge me-2"></i> Admin Dashboard</h2>
+                <p class="text-muted mb-0">Welcome back, {{ current_user.full_name }}</p>
+            </div>
+            <a href="{{ url_for('admin.manage_requests') }}" class="btn btn-forest">
+                <i class="fa-solid fa-list-check me-1"></i> Manage Requests
+            </a>
+        </div>
+
+        <!-- ============================ STAT CARDS ============================ -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="dash-stat-card border-primary-soft">
+                    <div class="dash-stat-icon bg-primary-soft"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div>
+                        <h3>{{ stats.total }}</h3>
+                        <p>Total Reports</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="dash-stat-card border-warning-soft">
+                    <div class="dash-stat-icon bg-warning-soft"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div>
+                        <h3>{{ stats.pending }}</h3>
+                        <p>Pending Reports</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="dash-stat-card border-success-soft">
+                    <div class="dash-stat-icon bg-success-soft"><i class="fa-solid fa-heart-circle-check"></i></div>
+                    <div>
+                        <h3>{{ stats.completed }}</h3>
+                        <p>Completed Rescues</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="dash-stat-card border-danger-soft">
+                    <div class="dash-stat-icon bg-danger-soft"><i class="fa-solid fa-fire"></i></div>
+                    <div>
+                        <h3>{{ stats.critical }}</h3>
+                        <p>Critical Reports</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="dash-stat-card border-info-soft">
+                    <div class="dash-stat-icon bg-info-soft"><i class="fa-solid fa-calendar-day"></i></div>
+                    <div>
+                        <h3>{{ stats.today }}</h3>
+                        <p>Today's Reports</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================ CHARTS ============================ -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <h5><i class="fa-solid fa-chart-pie me-2"></i> Requests by Status</h5>
+                    <canvas id="statusPieChart" height="220"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <h5><i class="fa-solid fa-chart-bar me-2"></i> Requests by Priority</h5>
+                    <canvas id="priorityBarChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="chart-card">
+                    <h5><i class="fa-solid fa-chart-line me-2"></i> Reports in the Last 7 Days</h5>
+                    <canvas id="trendLineChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================ RECENT REQUESTS TABLE ============================ -->
+        <div class="table-card">
+            <h5 class="mb-3"><i class="fa-solid fa-clock-rotate-left me-2"></i> Most Recent Requests</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle wrms-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Animal</th>
+                            <th>District</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Reported On</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in recent_requests %}
+                        <tr>
+                            <td>{{ req.id }}</td>
+                            <td>{{ req.animal_name }}</td>
+                            <td>{{ req.district }}</td>
+                            <td><span class="badge bg-{{ req.status_color }}">{{ req.status }}</span></td>
+                            <td><span class="badge bg-{{ req.priority_color }}">{{ req.priority }}</span></td>
+                            <td>{{ req.created_date.strftime('%d %b %Y') }}</td>
+                            <td><a href="{{ url_for('admin.edit_request', request_id=req.id) }}" class="btn btn-sm btn-outline-forest">Manage</a></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">No rescue requests yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    fetch("{{ url_for('admin.stats_api') }}")
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+            renderCharts(data);
+        })
+        .catch(function (err) { console.error("Failed to load dashboard stats:", err); });
+});
+
+function renderCharts(data) {
+    var forestPalette = ["#2f6d3c", "#4c9a5c", "#7fbf7f", "#a9d6a5", "#1f4d29", "#c8e6c9"];
+
+    // ------------------------- Pie Chart: Requests by Status -------------------------
+    new Chart(document.getElementById("statusPieChart"), {
+        type: "pie",
+        data: {
+            labels: data.status_labels,
+            datasets: [{
+                data: data.status_values,
+                backgroundColor: forestPalette,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } }
+        }
+    });
+
+    // ------------------------- Bar Chart: Requests by Priority -------------------------
+    new Chart(document.getElementById("priorityBarChart"), {
+        type: "bar",
+        data: {
+            labels: data.priority_labels,
+            datasets: [{
+                label: "Requests",
+                data: data.priority_values,
+                backgroundColor: ["#4c9a5c", "#f0ad4e", "#e8842c", "#d9534f"],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+
+    // ------------------------- Line Chart: 7-Day Trend -------------------------
+    new Chart(document.getElementById("trendLineChart"), {
+        type: "line",
+        data: {
+            labels: data.trend_labels,
+            datasets: [{
+                label: "New Reports",
+                data: data.trend_values,
+                fill: true,
+                backgroundColor: "rgba(47, 109, 60, 0.15)",
+                borderColor: "#2f6d3c",
+                tension: 0.35,
+                pointBackgroundColor: "#2f6d3c"
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+}
+</script>
+{% endblock %}

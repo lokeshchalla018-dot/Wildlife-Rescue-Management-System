@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <meta name="description" content="Report and track wildlife rescue operations for injured, trapped, orphaned, or endangered animals.">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Custom stylesheet -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ============================ NAVBAR ============================ -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top wrms-navbar">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+            <i class="fa-solid fa-paw fs-4"></i>
+            <span class="brand-text">Wildlife Rescue Portal</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('public.home') }}"><i class="fa-solid fa-house me-1"></i> Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('public.about') }}"><i class="fa-solid fa-circle-info me-1"></i> About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('public.view_requests') }}"><i class="fa-solid fa-list-check me-1"></i> View Requests</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link btn btn-report ms-lg-2" href="{{ url_for('public.report_rescue') }}">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Report Rescue
+                    </a>
+                </li>
+                {% if current_user.is_authenticated %}
+                <li class="nav-item ms-lg-2">
+                    <a class="nav-link" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge me-1"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin.logout') }}"><i class="fa-solid fa-right-from-bracket me-1"></i> Logout</a>
+                </li>
+                {% else %}
+                <li class="nav-item ms-lg-2">
+                    <a class="nav-link" href="{{ url_for('admin.login') }}"><i class="fa-solid fa-user-shield me-1"></i> Admin Login</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ======================= FLASH / TOAST MESSAGES ======================= -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="toast align-items-center text-bg-{{ 'success' if category == 'success' else ('danger' if category == 'danger' else ('warning' if category == 'warning' else 'primary')) }} border-0 show wrms-toast" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fa-solid {{ 'fa-circle-check' if category == 'success' else ('fa-circle-exclamation' if category == 'danger' else 'fa-circle-info') }} me-2"></i>
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<!-- Global page-transition loading spinner -->
+<div id="pageLoader" class="wrms-page-loader d-none">
+    <div class="spinner-border text-success" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+<!-- ============================ MAIN CONTENT ============================ -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="wrms-footer mt-auto">
+    <div class="container py-5">
+        <div class="row gy-4">
+            <div class="col-lg-4">
+                <h5 class="d-flex align-items-center gap-2"><i class="fa-solid fa-paw"></i> Wildlife Rescue Portal</h5>
+                <p class="footer-text">A citizen-powered platform connecting reports of injured, trapped, orphaned, or endangered wild animals with rescue officers who can respond quickly and save lives.</p>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <h6>Quick Links</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="{{ url_for('public.home') }}">Home</a></li>
+                    <li><a href="{{ url_for('public.about') }}">About</a></li>
+                    <li><a href="{{ url_for('public.report_rescue') }}">Report a Rescue</a></li>
+                    <li><a href="{{ url_for('public.view_requests') }}">View Requests</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <h6>Administration</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="{{ url_for('admin.login') }}">Admin Login</a></li>
+                    <li><a href="#">Officer Guidelines</a></li>
+                    <li><a href="#">Data Privacy Policy</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4 col-md-4">
+                <h6>Emergency Wildlife Helpline</h6>
+                <p class="footer-text mb-1"><i class="fa-solid fa-phone me-2"></i> 1800-XXX-WILD (24x7)</p>
+                <p class="footer-text mb-1"><i class="fa-solid fa-envelope me-2"></i> rescue@wildlifeportal.gov</p>
+                <p class="footer-text"><i class="fa-solid fa-location-dot me-2"></i> Forest Department Headquarters</p>
+            </div>
+        </div>
+        <hr class="footer-divider">
+        <p class="text-center footer-text mb-0">&copy; {{ current_year }} National Wildlife Rescue Portal. Built for demonstration &amp; internship portfolio purposes.</p>
+    </div>
+</footer>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

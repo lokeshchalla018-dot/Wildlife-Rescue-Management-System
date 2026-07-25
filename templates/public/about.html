@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}About | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-header-section">
+    <div class="container text-center">
+        <h1><i class="fa-solid fa-circle-info me-2"></i> About the Portal</h1>
+        <p>Understanding our mission, workflow, and commitment to wildlife protection</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-lg-6">
+                <div class="about-card h-100">
+                    <i class="fa-solid fa-bullseye about-icon"></i>
+                    <h4>Our Mission</h4>
+                    <p>
+                        The National Wildlife Rescue Portal exists to close the gap between citizens who
+                        encounter distressed wildlife and the trained officers who can help. Injured,
+                        trapped, orphaned, and endangered animals often depend on how quickly a rescue
+                        team can be alerted and mobilized. This portal makes that first, critical step
+                        as fast and simple as possible.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="about-card h-100">
+                    <i class="fa-solid fa-diagram-project about-icon"></i>
+                    <h4>How Reports Are Handled</h4>
+                    <p>
+                        Every submitted report is logged immediately with a priority level and status.
+                        Wildlife rescue officers monitor an admin dashboard in real time, assign teams
+                        based on urgency, and update the case status at each stage — from
+                        <strong>Pending</strong> to <strong>Animal Rescued</strong> or <strong>Closed</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row gy-4 mt-2">
+            <div class="col-lg-4">
+                <div class="about-card h-100 text-center">
+                    <i class="fa-solid fa-shield-heart about-icon"></i>
+                    <h5>Who We Serve</h5>
+                    <p>Citizens, farmers, forest guards, students, and travelers who encounter wildlife in distress across rural and urban districts alike.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="about-card h-100 text-center">
+                    <i class="fa-solid fa-users-gear about-icon"></i>
+                    <h5>Our Rescue Officers</h5>
+                    <p>Trained wildlife officers use this dashboard to triage, prioritize, and track every case until the animal is safe.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="about-card h-100 text-center">
+                    <i class="fa-solid fa-chart-line about-icon"></i>
+                    <h5>Data-Driven Response</h5>
+                    <p>Live statistics and charts help officers spot hotspots, seasonal trends, and critical cases that need immediate attention.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-forest mt-5 d-flex align-items-start gap-3">
+            <i class="fa-solid fa-circle-exclamation fs-3 mt-1"></i>
+            <div>
+                <h5 class="mb-1">This is a Demonstration Project</h5>
+                <p class="mb-0">
+                    This portal was built as an internship/portfolio project to demonstrate full-stack
+                    development skills using Flask, SQLAlchemy, and Bootstrap 5. For a real wildlife
+                    emergency, please contact your local forest department or wildlife helpline directly.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Report a Rescue | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-header-section">
+    <div class="container text-center">
+        <h1><i class="fa-solid fa-triangle-exclamation me-2"></i> Report a Rescue</h1>
+        <p>Give us as much detail as you can — every field helps our team respond faster.</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="form-card">
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <h5 class="form-section-title"><i class="fa-solid fa-paw me-2"></i> Animal Details</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                {{ form.animal_name.label(class="form-label") }}
+                                {{ form.animal_name(class="form-control" + (" is-invalid" if form.animal_name.errors else "")) }}
+                                {% for error in form.animal_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.species.label(class="form-label") }}
+                                {{ form.species(class="form-control" + (" is-invalid" if form.species.errors else "")) }}
+                                {% for error in form.species.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.condition.label(class="form-label") }}
+                                {{ form.condition(class="form-select" + (" is-invalid" if form.condition.errors else "")) }}
+                                {% for error in form.condition.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.priority.label(class="form-label") }}
+                                {{ form.priority(class="form-select" + (" is-invalid" if form.priority.errors else "")) }}
+                                {% for error in form.priority.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <h5 class="form-section-title mt-4"><i class="fa-solid fa-location-dot me-2"></i> Location Details</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                {{ form.location.label(class="form-label") }}
+                                {{ form.location(class="form-control" + (" is-invalid" if form.location.errors else "")) }}
+                                {% for error in form.location.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.district.label(class="form-label") }}
+                                {{ form.district(class="form-control" + (" is-invalid" if form.district.errors else "")) }}
+                                {% for error in form.district.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.latitude.label(class="form-label") }}
+                                {{ form.latitude(class="form-control" + (" is-invalid" if form.latitude.errors else ""), placeholder="e.g. 17.6868") }}
+                                {% for error in form.latitude.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.longitude.label(class="form-label") }}
+                                {{ form.longitude(class="form-control" + (" is-invalid" if form.longitude.errors else ""), placeholder="e.g. 83.2185") }}
+                                {% for error in form.longitude.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <h5 class="form-section-title mt-4"><i class="fa-solid fa-user me-2"></i> Your Details</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                {{ form.reporter_name.label(class="form-label") }}
+                                {{ form.reporter_name(class="form-control" + (" is-invalid" if form.reporter_name.errors else "")) }}
+                                {% for error in form.reporter_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.phone_number.label(class="form-label") }}
+                                {{ form.phone_number(class="form-control" + (" is-invalid" if form.phone_number.errors else "")) }}
+                                {% for error in form.phone_number.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <h5 class="form-section-title mt-4"><i class="fa-solid fa-align-left me-2"></i> Case Description</h5>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                {{ form.description.label(class="form-label") }}
+                                {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else "")) }}
+                                <div class="form-text">Minimum 20 characters. Include any danger involved (traffic, water, aggression, etc.).</div>
+                                {% for error in form.description.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.photo.label(class="form-label") }}
+                                {{ form.photo(class="form-control" + (" is-invalid" if form.photo.errors else "")) }}
+                                {% for error in form.photo.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.photo_url.label(class="form-label") }}
+                                {{ form.photo_url(class="form-control" + (" is-invalid" if form.photo_url.errors else "")) }}
+                                {% for error in form.photo_url.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            {{ form.submit(class="btn btn-report btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

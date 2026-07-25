@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Manage Request #{{ req.id }} | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <a href="{{ url_for('admin.manage_requests') }}" class="btn btn-sm btn-outline-secondary mb-4">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Manage Requests
+        </a>
+
+        <div class="row g-4">
+            <!-- ============================ CASE DETAILS ============================ -->
+            <div class="col-lg-7">
+                <div class="detail-card">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <h3 class="mb-0">{{ req.animal_name }}</h3>
+                        <div>
+                            <span class="badge bg-{{ req.status_color }} fs-6">{{ req.status }}</span>
+                            <span class="badge bg-{{ req.priority_color }} fs-6">{{ req.priority }}</span>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-4">Request #{{ req.id }} &middot; Reported {{ req.created_date.strftime('%d %b %Y, %I:%M %p') }}</p>
+
+                    {% if req.photo_url %}
+                    <img src="{{ url_for('static', filename=req.photo_url) if not req.photo_url.startswith('http') else req.photo_url }}" class="detail-photo mb-4" alt="{{ req.animal_name }}">
+                    {% endif %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6"><div class="detail-item"><span class="detail-label">Species</span><span class="detail-value">{{ req.species }}</span></div></div>
+                        <div class="col-md-6"><div class="detail-item"><span class="detail-label">Condition</span><span class="detail-value">{{ req.condition }}</span></div></div>
+                        <div class="col-md-6"><div class="detail-item"><span class="detail-label">Location</span><span class="detail-value">{{ req.location }}</span></div></div>
+                        <div class="col-md-6"><div class="detail-item"><span class="detail-label">District</span><span class="detail-value">{{ req.district }}</span></div></div>
+                        {% if req.latitude and req.longitude %}
+                        <div class="col-md-6"><div class="detail-item"><span class="detail-label">Coordinates</span><span class="detail-value">{{ req.latitude }}, {{ req.longitude }}</span></div></div>
+                        {% endif %}
+                        <div class="col-md-6"><div class="detail-item"><span class="detail-label">Reporter</span><span class="detail-value">{{ req.reporter_name }}</span></div></div>
+                        <div class="col-md-6"><div class="detail-item"><span class="detail-label">Phone</span><span class="detail-value">{{ req.phone_number }}</span></div></div>
+                        <div class="col-md-6"><div class="detail-item"><span class="detail-label">Last Updated</span><span class="detail-value">{{ req.updated_date.strftime('%d %b %Y, %I:%M %p') }}</span></div></div>
+                    </div>
+
+                    <h6>Description</h6>
+                    <p class="detail-description">{{ req.description }}</p>
+                </div>
+            </div>
+
+            <!-- ============================ UPDATE CONTROLS ============================ -->
+            <div class="col-lg-5">
+                <div class="form-card mb-4">
+                    <h5 class="form-section-title"><i class="fa-solid fa-timeline me-2"></i> Update Status</h5>
+                    <form method="POST">
+                        {{ status_form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ status_form.status(class="form-select") }}
+                        </div>
+                        {{ status_form.submit(class="btn btn-forest w-100") }}
+                    </form>
+                </div>
+
+                <div class="form-card mb-4">
+                    <h5 class="form-section-title"><i class="fa-solid fa-flag me-2"></i> Update Priority</h5>
+                    <form method="POST">
+                        {{ priority_form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ priority_form.priority(class="form-select") }}
+                        </div>
+                        {{ priority_form.submit(class="btn btn-forest w-100") }}
+                    </form>
+                </div>
+
+                <div class="form-card border-danger-soft">
+                    <h5 class="form-section-title text-danger"><i class="fa-solid fa-trash me-2"></i> Delete Request</h5>
+                    <p class="text-muted small">This action permanently removes the rescue request and cannot be undone.</p>
+                    <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="fa-solid fa-trash me-1"></i> Delete This Request
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to permanently delete the rescue request for
+                <strong>{{ req.animal_name }}</strong> (#{{ req.id }})? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{{ url_for('admin.delete_request', request_id=req.id) }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa-solid fa-trash me-1"></i> Delete Permanently
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
